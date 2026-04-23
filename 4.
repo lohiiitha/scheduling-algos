@@ -1,0 +1,224 @@
+FCFS
+#include <stdio.h>
+int main() {
+ int n;
+ int at[10], bt[10], ct[10], tat[10], wt[10];
+ int i, j;
+ float avg_wt = 0, avg_tat = 0;
+ printf("Enter number of processes: ");
+ scanf("%d", &n);
+ // Input Arrival Time and Burst Time
+ for (i = 0; i < n; i++) {
+ printf("Enter Arrival Time and Burst Time for Process %d: ", i + 1);
+ scanf("%d %d", &at[i], &bt[i]);
+ }
+ // Sort processes based on Arrival Time
+ for (i = 0; i < n - 1; i++) {
+ for (j = i + 1; j < n; j++) {
+ if (at[i] > at[j]) {
+ int temp = at[i];
+ at[i] = at[j];
+ at[j] = temp;
+ temp = bt[i];
+ bt[i] = bt[j];
+ bt[j] = temp;
+ }
+ }
+ }
+ // Calculate Completion Time
+ ct[0] = at[0] + bt[0];
+ for (i = 1; i < n; i++) {
+ if (ct[i - 1] < at[i])
+ct[i] = at[i] + bt[i];
+ else
+ ct[i] = ct[i - 1] + bt[i];
+ }
+ // Calculate TAT and WT
+ for (i = 0; i < n; i++) {
+ tat[i] = ct[i] - at[i];
+ wt[i] = tat[i] - bt[i];
+ avg_wt += wt[i];
+ avg_tat += tat[i];
+ }
+ avg_wt /= n;
+ avg_tat /= n;
+ // Output
+ printf("\nProcess\tAT\tBT\tCT\tTAT\tWT\n");
+ for (i = 0; i < n; i++) {
+ printf("P%d\t%d\t%d\t%d\t%d\t%d\n",
+ i + 1, at[i], bt[i], ct[i], tat[i], wt[i]);
+ }
+ printf("\nAverage Waiting Time = %.2f", avg_wt);
+ printf("\nAverage Turnaround Time = %.2f\n", avg_tat);
+ return 0;
+}
+
+
+
+
+
+SJF
+#include <stdio.h>
+#include <limits.h>
+int main() {
+ int n;
+ int at[10], bt[10], ct[10], tat[10], wt[10];
+ int completed[10] = {0};
+ int time = 0, count = 0;
+ float avg_wt = 0, avg_tat = 0;
+ printf("Enter number of processes: ");
+ scanf("%d", &n);
+ // Input Arrival Time and Burst Time
+ for (int i = 0; i < n; i++) {
+ printf("Enter Arrival Time and Burst Time for Process %d: ", i + 1);
+ scanf("%d %d", &at[i], &bt[i]);
+ }
+ // SJF Scheduling
+ while (count < n) {
+ int idx = -1;
+ int min_bt = INT_MAX;
+ for (int i = 0; i < n; i++) {
+ if (at[i] <= time && completed[i] == 0) {
+ if (bt[i] < min_bt) {
+ min_bt = bt[i];
+ idx = i;
+ }
+ }
+ }
+ if (idx != -1) {
+ time += bt[idx];
+ ct[idx] = time;
+ tat[idx] = ct[idx] - at[idx];
+ wt[idx] = tat[idx] - bt[idx];
+ avg_wt += wt[idx];
+ avg_tat += tat[idx];
+ completed[idx] = 1;
+ count++;
+ } else {
+ time++; // CPU idle
+ }
+ }
+ avg_wt /= n;
+ avg_tat /= n;
+ // Output
+ printf("\nProcess\tAT\tBT\tCT\tTAT\tWT\n");
+ for (int i = 0; i < n; i++) {
+ printf("P%d\t%d\t%d\t%d\t%d\t%d\n",
+ i + 1, at[i], bt[i], ct[i], tat[i], wt[i]);
+}
+ printf("\nAverage Waiting Time = %.2f", avg_wt);
+ printf("\nAverage Turnaround Time = %.2f\n", avg_tat);
+ return 0;
+}
+
+
+
+PRIORITY
+#include <stdio.h>
+#include <limits.h>
+int main() {
+ int n;
+ int at[10], bt[10], pr[10], ct[10], tat[10], wt[10];
+ int completed[10] = {0};
+ int time = 0, count = 0;
+ float avg_wt = 0, avg_tat = 0;
+printf("Enter number of processes: ");
+ scanf("%d", &n)
+// Input Arrival Time, Burst Time and Priority
+ for (int i = 0; i < n; i++) {
+ printf("Enter Arrival Time, Burst Time and Priority for Process %d: ", i + 1);
+ scanf("%d %d %d", &at[i], &bt[i], &pr[i]);
+ }
+ // Priority Scheduling
+ while (count < n) {
+ int idx = -1;
+ int highest_pr = INT_MAX;
+ for (int i = 0; i < n; i++) {
+ if (at[i] <= time && completed[i] == 0) {
+ if (pr[i] < highest_pr) {
+ highest_pr = pr[i];
+ idx = i;
+ }
+ }
+ }
+ if (idx != -1) {
+ time += bt[idx];
+ ct[idx] = time;
+ tat[idx] = ct[idx] - at[idx];
+ wt[idx] = tat[idx] - bt[idx];
+ avg_wt += wt[idx];
+ avg_tat += tat[idx];
+ completed[idx] = 1;
+ count++;
+ } else {
+ time++; // CPU idle
+ }
+ }
+ avg_wt /= n;
+ avg_tat /= n;
+ // Output
+ printf("\nProcess\tAT\tBT\tPR\tCT\tTAT\tWT\n");
+ for (int i = 0; i < n; i++) {
+ printf("P%d\t%d\t%d\t%d\t%d\t%d\t%d\n",i + 1, at[i], bt[i], pr[i], ct[i], tat[i], wt[i]);
+ }
+ printf("\nAverage Waiting Time = %.2f", avg_wt);
+ printf("\nAverage Turnaround Time = %.2f\n", avg_tat);
+ return 0;
+}
+
+
+
+
+
+ROUND ROBIN
+#include <stdio.h>
+int main() {
+ int n, tq;
+ int at[10], bt[10], rt[10], ct[10], tat[10], wt[10];
+ int time = 0, completed = 0;
+ float avg_wt = 0, avg_tat = 0;
+ printf("Enter number of processes: ");
+ scanf("%d", &n);
+ // Input Arrival Time and Burst Time
+ for (int i = 0; i < n; i++) {
+ printf("Enter Arrival Time and Burst Time for Process %d: ", i + 1);
+ scanf("%d %d", &at[i], &bt[i]);
+ rt[i] = bt[i]; // Remaining time
+}
+ printf("Enter Time Quantum: ");
+ scanf("%d", &tq);
+ // Round Robin Scheduling
+ while (completed < n) {
+ int executed = 0;
+ for (int i = 0; i < n; i++) {
+ if (at[i] <= time && rt[i] > 0) {
+ executed = 1;
+ if (rt[i] > tq) {
+ time += tq;
+ rt[i] -= tq;
+ } else {
+ time += rt[i];
+ ct[i] = time;
+ rt[i] = 0;
+ tat[i] = ct[i] - at[i];
+ wt[i] = tat[i] - bt[i];
+ avg_wt += wt[i];
+ avg_tat += tat[i];
+ completed++;
+ }
+ }
+ }
+ if (!executed)
+ time++; // CPU idle
+ }
+ avg_wt /= n;
+ avg_tat /= n;
+ // Output
+ printf("\nProcess\tAT\tBT\tCT\tTAT\tWT\n");
+ for (int i = 0; i < n; i++) {
+ printf("P%d\t%d\t%d\t%d\t%d\t%d\n", i + 1, at[i], bt[i], ct[i], tat[i], wt[i]);
+ }
+ printf("\nAverage Waiting Time = %.2f", avg_wt);
+ printf("\nAverage Turnaround Time = %.2f\n", avg_tat);
+ return 0;
+}
